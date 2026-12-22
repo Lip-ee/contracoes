@@ -1,9 +1,9 @@
 // Guarda o app inteiro no celular: abre na hora e funciona sem internet.
 // Mudou algum arquivo? Suba o número da versão.
-const VERSAO = 'contracoes-1';
+const VERSAO = 'contracoes-2';
 const ARQUIVOS = [
   './', 'index.html', 'estilo.css', 'app.js', 'logica.js', 'github.js',
-  'manifest.webmanifest', 'icones/192.png', 'icones/512.png', 'icones/512-mascara.png',
+  'manifest.webmanifest', 'fontes/rubik.woff2', 'icones/192.png', 'icones/512.png', 'icones/512-mascara.png',
 ];
 
 self.addEventListener('install', (e) => {
@@ -20,7 +20,13 @@ self.addEventListener('activate', (e) => {
       .then((ks) => Promise.all(
         ks.filter((k) => k.startsWith('contracoes-') && k !== VERSAO).map((k) => caches.delete(k)),
       ))
-      .then(() => self.clients.claim()),
+      .then((apagados) => self.clients.claim().then(() => apagados.length))
+      .then(async (tinhaAntiga) => {
+        // Veio versão nova: recarrega quem está com a antiga aberta. Nada se perde, está tudo salvo.
+        // Sem await: a navegação só anda depois que esta ativação terminar.
+        if (!tinhaAntiga) return;
+        for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});
+      }),
   );
 });
 

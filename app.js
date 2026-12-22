@@ -106,32 +106,32 @@ async function segurarTela() {
 
 const firmeza = (a) => L.fmt(Math.floor(a.firme / L.MIN) * L.MIN).replace(/min00$/, ' min');
 
+// [título, frase]
 const TEXTO_FASE = {
-  vazio: () => 'Toque em “Começou” quando a próxima vier.',
-  medindo: (a) => (a.medias.n === 2 ? 'Falta mais 1 pra estimar a fase.' : 'Faltam mais 2 pra estimar a fase.'),
-  parou: (a) => `Última há ${L.fmt(a.desdeUltima)}. É comum parar e voltar.`,
-  latente: (a) => ({
-    curtas: 'Estão próximas, mas ainda curtas. Descanse e beba água.',
-    espacadas: 'Já duram bem, mas ainda espaçadas. Descanse e beba água.',
-  }[a.detalhe] || 'O corpo está se preparando. Descanse e beba água.'),
-  ativa: (a) => (a.aviso
-    ? 'Contrações longas e próximas.'
-    : a.firme >= 5 * L.MIN
-      ? `Ritmo firme há ${firmeza(a)}. Deixe tudo pronto.`
-      : 'Longas e próximas. Deixe tudo pronto.'),
-  transicao: () => 'Bem próximas e longas. É a parte mais intensa.',
-  expulsiva: () => 'O bebê está chegando.',
+  vazio: () => ['Tudo calmo por aqui', 'Quando a contração vier, toque na lua.'],
+  medindo: (a) => ['Medindo o ritmo', a.medias.n === 2 ? 'Falta mais 1 pra estimar a fase.' : 'Faltam mais 2 pra estimar a fase.'],
+  parou: (a) => [`Ritmo parado há ${L.fmt(a.desdeUltima)}`, 'É comum parar e voltar.'],
+  latente: (a) => ['O corpo está se preparando', {
+    curtas: 'Estão próximas, mas ainda curtas. Descanse.',
+    espacadas: 'Já duram bem, mas ainda espaçadas. Descanse.',
+  }[a.detalhe] || 'Descanse e beba água.'],
+  ativa: (a) => [
+    a.firme >= 5 * L.MIN ? `Ritmo firme há ${firmeza(a)}` : 'Longas e próximas',
+    'Deixe tudo pronto pra sair.',
+  ],
+  transicao: () => ['Muito próximas e longas', 'É a parte mais intensa, e a mais curta.'],
+  expulsiva: () => ['O bebê está chegando', ''],
 };
 
 const AVISO = {
   empurrar: () => ['Vá agora', 'Se não der tempo de chegar à maternidade, ligue 192.'],
   bolsa: () => [
-    'Bolsa rompeu: fale com a equipe agora',
-    `Às ${L.hora(dados.sinais.bolsa.mod)}. É hora de ir, mesmo sem contração. Se o líquido for verde, marrom ou com sangue, avise ao ligar.`,
+    'Bolsa rompeu: ligue pra equipe',
+    `Foi às ${L.hora(dados.sinais.bolsa.mod)}. É hora de ir, mesmo sem contração. Conte a cor do líquido.`,
   ],
-  transicao: () => ['Hora de ir pra maternidade', 'As contrações já estão muito próximas. Não espere completar 1 h.'],
+  transicao: () => ['Hora de ir pra maternidade', 'Já estão muito próximas. Não espere completar 1 h.'],
   regra: (a) => ['Hora de ir pra maternidade', `Ritmo firme há ${firmeza(a)}: a cada ${L.fmt(a.medias.intervalo)}, durando ${L.fmt(a.medias.duracao)}.`],
-  leve: () => ['Ligue pra equipe', 'Já faz cerca de 1 h de contrações regulares. Conte o ritmo e pergunte se é hora de ir.'],
+  leve: () => ['Ligue pra equipe', 'Já faz 1 h de contrações regulares. Pergunte se é hora de ir.'],
 };
 
 function por(el, texto) {
@@ -155,29 +155,28 @@ let analise;
 
 function desenhar() {
   const agora = Date.now();
-  // Durante a contração o painel fica escondido atrás do botão.
   const a = (analise = L.analisar(dados, agora, cfg.regra));
 
-  por($('fase-nome'), L.NOME_FASE[a.fase]);
-  por($('fase-texto'), TEXTO_FASE[a.fase](a));
-  const passo = L.FASES.indexOf(a.fase);
-  for (const li of $('fase-trilha').children) {
-    const i = L.FASES.indexOf(li.dataset.fase);
-    li.className = i === passo ? 'atual' : i < passo ? 'passou' : '';
-    if (i === passo) li.setAttribute('aria-current', 'step');
-    else li.removeAttribute('aria-current');
+  const [titulo, frase] = TEXTO_FASE[a.fase](a);
+  por($('fase-titulo'), titulo);
+  por($('fase-texto'), frase);
+  for (const el of $('fases').children) {
+    const atual = el.dataset.fase === a.fase;
+    el.className = atual ? 'atual' : '';
+    if (atual) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
   }
 
+  $('medias').hidden = !a.medias.n || a.fase === 'expulsiva';
   numero($('media-intervalo'), L.fmt(a.medias.intervalo));
   numero($('media-duracao'), L.fmt(a.medias.duracao));
-  por($('media-base'), a.medias.n < 2
-    ? 'Do começo de uma ao começo da outra.'
-    : `Últimas ${a.medias.n}${a.fase === 'parou' ? `, até ${L.hora(a.ultima.ini)}` : ''}, do começo de uma ao da outra.`);
 
+  // O aviso toma o lugar do recado da fase: uma mensagem por vez.
   $('aviso').hidden = !a.aviso;
+  $('recado-calmo').hidden = !!a.aviso;
   if (a.aviso) {
-    const [titulo, texto] = AVISO[a.aviso.motivo](a);
-    por($('aviso-titulo'), titulo);
+    const [t, texto] = AVISO[a.aviso.motivo](a);
+    por($('aviso-titulo'), t);
     por($('aviso-texto'), texto);
     $('aviso-192').hidden = a.aviso.motivo !== 'empurrar';
   }
@@ -185,44 +184,61 @@ function desenhar() {
   for (const k of ['bolsa', 'empurrar']) {
     $(`sinal-${k}`).setAttribute('aria-pressed', String(!!dados.sinais[k]?.v));
   }
-  desenharFita(a, agora);
+  desenharMar(a, agora);
   desenharLista(a);
   bater();
 }
 
-const svg = (tag, attrs) => {
+const svg = (tag, attrs, ...filhos) => {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  el.append(...filhos);
   return el;
 };
 
-function desenharFita(a, agora) {
-  const el = $('fita');
-  const W = el.clientWidth || 320;
-  const H = 76;
-  const x = (t) => W - 6 - ((agora - t) / L.HORA) * (W - 12);
-  const partes = [];
-  for (let m = 0; m <= 60; m += 10) {
-    const gx = x(agora - m * L.MIN);
-    partes.push(svg('line', { class: 'grade', x1: gx, x2: gx, y1: 0, y2: H }));
-  }
-  for (const s of [30, 60, 90]) {
-    const gy = H - (s / 105) * H;
-    partes.push(svg('line', { class: 'grade', x1: 0, x2: W, y1: gy, y2: gy }));
-  }
-  for (const c of a.lista) {
-    const d = Math.min(c.fim - c.ini, L.DURACAO_MAX);
-    if (c.ini + d < agora - L.HORA) continue;
-    const meio = x(c.ini + d / 2);
-    const w = Math.max(x(c.ini + d) - x(c.ini), 9) / 2;
-    const topo = H - (Math.min(d / 1000, 100) / 105) * H;
-    partes.push(svg('path', {
-      class: 'morro',
-      d: `M${meio - w} ${H + 1}C${meio - w * 0.4} ${H} ${meio - w * 0.5} ${topo} ${meio} ${topo}S${meio + w * 0.4} ${H} ${meio + w} ${H + 1}`,
+/** Lua com a fração `f` acesa. No Brasil a crescente acende pela esquerda. */
+function lua(f) {
+  const rx = Math.abs(1 - 2 * f) * 12;
+  return svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+    svg('circle', { class: 'noite', cx: 12, cy: 12, r: 12 }),
+    svg('path', { class: 'dia', d: `M12 0A12 12 0 0 0 12 24A${rx} 12 0 0 ${f < 0.5 ? 1 : 0} 12 0Z` }));
+}
+for (const el of document.querySelectorAll('[data-lua]')) el.append(lua(Number(el.dataset.lua)));
+
+/** O mar é o gráfico da última hora: cada contração é uma onda, mais alta quanto mais durou. */
+function desenharMar(a, agora) {
+  const el = $('mar');
+  const W = el.clientWidth;
+  const H = el.clientHeight;
+  if (!W || !H) return;
+  const NIVEL = 60; // onde fica a água parada
+  const BORDA = 16;
+  const escala = Math.min(2.4, Math.max(1, W / 420));
+  const pontos = a.lista
+    .filter((c) => c.fim > agora - L.HORA)
+    .map((c) => ({
+      x: W - BORDA - ((agora - (c.ini + c.fim) / 2) / L.HORA) * (W - 2 * BORDA),
+      d: Math.min(c.fim - c.ini, 100 * L.SEG) / (60 * L.SEG),
     }));
+  // Largura e altura saem da distância entre elas, pra parecer água e não serrote.
+  const vaos = pontos.slice(1).map((p, i) => p.x - pontos[i].x).sort((p, q) => p - q);
+  const vao = vaos[Math.floor(vaos.length / 2)] ?? 60;
+  const s1 = Math.min(11 * escala, Math.max(4, vao * 0.3));
+  const h1 = Math.min(15 * escala, Math.max(7, vao * 0.4));
+  const s2 = 17 * escala; // cada uma também levanta a água em volta: ritmo apertado, mar mais alto
+  const h2 = Math.min(8, 5 * escala);
+  let caminho = `M0 ${H}`;
+  for (let x = 0; x <= W + 2; x += 2) {
+    let y = NIVEL + Math.sin(x / 38) * 2 + Math.sin(x / 17 + 2);
+    for (const p of pontos) {
+      const z = x - p.x;
+      if (Math.abs(z) > s2 * 4) continue;
+      y -= p.d * (h1 * Math.exp(-(z * z) / (2 * s1 * s1)) + h2 * Math.exp(-(z * z) / (2 * s2 * s2)));
+    }
+    caminho += `L${x} ${Math.max(1, y).toFixed(1)}`;
   }
   el.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  el.replaceChildren(...partes);
+  el.replaceChildren(svg('path', { d: `${caminho}V${H}Z` }));
 }
 
 let listaFeita = null;
@@ -249,28 +265,34 @@ function desenharLista(a) {
     }
     const i = contam.get(c.id);
     const ant = i > 0 ? a.lista[i - 1] : null;
-    const linha = document.createElement('button');
-    linha.type = 'button';
-    linha.className = 'linha';
     const durou = c.fim - c.ini;
-    const [s1, s2, s3] = [0, 0, 0].map(() => linha.appendChild(document.createElement('span')));
-    s1.textContent = L.hora(c.ini);
-    s2.textContent = `durou ${L.fmt(durou)}`;
-    if (durou > L.DURACAO_MAX) {
-      s2.textContent = `${L.fmt(durou)}, confira`;
-      s2.className = 'confira';
-    }
-    s3.textContent = i === undefined ? 'repetida' : !ant ? 'primeira' : `após ${L.fmt(c.ini - ant.ini)}`;
-    linha.setAttribute('aria-label', `${s1.textContent}, ${s2.textContent}, ${s3.textContent}. Corrigir`);
+    const estranha = durou > L.DURACAO_MAX;
+    const parte = (tag, classe, ...f) => {
+      const n = document.createElement(tag);
+      n.className = classe;
+      n.append(...f);
+      return n;
+    };
+    const depois = i === undefined ? 'repetida' : ant ? L.fmt(c.ini - ant.ini) : 'primeira';
+    const duracaoTxt = estranha ? `${L.fmt(durou)}, confira` : L.fmt(durou);
+    const barra = svg('svg', { 'aria-hidden': 'true' },
+      svg('rect', { width: `${Math.min(100, Math.max(6, durou / 1200))}%`, height: 14, rx: 7 }));
+    const linha = parte('button', estranha ? 'linha confira' : 'linha',
+      parte('span', 'quando', L.hora(c.ini)),
+      parte('span', 'barrinha', parte('b', '', duracaoTxt), ...(estranha ? [] : [barra])),
+      parte('span', 'depois', depois));
+    linha.type = 'button';
+    linha.setAttribute('aria-label', `${L.hora(c.ini)}, durou ${duracaoTxt}, ${ant ? `intervalo ${depois}` : depois}. Corrigir`);
     linha.addEventListener('click', () => editar(c));
     nos.push(linha);
   }
   if (!nos.length) {
     const p = document.createElement('p');
     p.className = 'vazio';
-    p.textContent = 'Nada anotado. Toque numa contração daqui pra corrigir ou apagar.';
+    p.textContent = 'Nenhuma contração ainda. Elas aparecem aqui, e um toque corrige ou apaga.';
     nos.push(p);
   }
+  $('cabeca-lista').hidden = !todas.length;
   $('lista').replaceChildren(...nos);
 }
 
@@ -280,23 +302,26 @@ function bater() {
   const correndo = !!andamento;
   document.documentElement.classList.toggle('correndo', correndo);
   $('painel').inert = correndo;
+  document.querySelector('.fundo').inert = correndo;
   $('cancelar').hidden = !correndo;
-  document.querySelector('meta[name=theme-color]').content = correndo ? '#f47f70' : '#0f3a42';
+  $('dica').hidden = !correndo;
+  document.querySelector('meta[name=theme-color]').content = correndo ? '#b13553' : '#250b1c';
   if (correndo) {
     const t = agora - andamento;
     const texto = L.relogio(t);
-    por($('botao-cima'), 'Contração');
     por($('botao-grande'), texto);
     $('botao-grande').classList.toggle('longo', texto.length > 5);
-    por($('botao-baixo'), t > 2.5 * L.MIN
+    por($('botao-baixo'), 'contração');
+    por($('dica'), t > 2.5 * L.MIN
       ? 'Já passou? Toque na tela. Se esqueceu de parar, dá pra corrigir em seguida.'
       : 'Toque em qualquer lugar quando passar');
+    // Uma volta na lua por minuto.
+    $('volta').style.strokeDasharray = `${((t / 1000) % 60).toFixed(1)} 60`;
   } else {
     const desde = analise?.ultima ? agora - analise.ultima.ini : null;
-    por($('botao-cima'), desde !== null && desde <= L.PAUSA_MAX ? `${L.relogio(desde)} desde o começo da última` : '');
     por($('botao-grande'), 'Começou');
     $('botao-grande').classList.remove('longo');
-    por($('botao-baixo'), 'Toque quando a contração vier');
+    por($('botao-baixo'), desde !== null && desde <= L.PAUSA_MAX ? `última há ${L.relogio(desde)}` : 'toque aqui');
   }
 }
 
@@ -308,6 +333,8 @@ function torrada(texto, acao, fazer) {
   b.hidden = !acao;
   b.textContent = acao || '';
   b.onclick = () => { esconderTorrada(); fazer?.(); };
+  // Com uma folha aberta, só o que está dentro dela aparece e aceita toque.
+  ([...document.querySelectorAll('dialog[open]')].at(-1) || document.body).append(el);
   el.hidden = false;
   clearTimeout(relogioTorrada);
   relogioTorrada = setTimeout(esconderTorrada, acao ? 8000 : 4000);
@@ -341,7 +368,7 @@ function editar(item, nota) {
 
 function mudarDuracao(d) {
   if (d) duracao = Math.min(600, Math.max(5, d > 0 ? Math.floor(duracao / 5) * 5 + d : Math.ceil(duracao / 5) * 5 + d));
-  por($('editar-duracao'), L.fmt(duracao * 1000));
+  numero($('editar-duracao'), L.fmt(duracao * 1000));
 }
 
 $('form-editar').addEventListener('submit', (e) => {
@@ -482,15 +509,15 @@ for (const k of ['bolsa', 'empurrar']) {
   $(`sinal-${k}`).addEventListener('click', () => {
     const v = !dados.sinais[k]?.v;
     salvarDados(L.juntar(dados, { itens: [], sinais: { [k]: { v, mod: novoMod(dados.sinais[k]) } } }));
-    if (v) $('aviso').scrollIntoView({ block: 'center' });
   });
 }
 
 document.addEventListener('click', (e) => {
   const abre = e.target.closest('[data-abre]');
   if (abre) {
-    por($('regra-texto'), `E também quando completar 1 h com contrações a cada ${cfg.regra} min, durando cerca de 1 min.`);
+    por($('regra-n'), String(cfg.regra));
     mostrarCopia();
+    abre.closest('dialog')?.close();
     $(abre.dataset.abre).showModal();
   }
   e.target.closest('[data-fecha]')?.closest('dialog').close();
@@ -500,7 +527,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-$('regra').value = String(cfg.regra);
+document.querySelector(`[name=regra][value="${cfg.regra}"]`).checked = true;
 $('regra').addEventListener('change', (e) => {
   cfg = { ...cfg, regra: Number(e.target.value) };
   gravar(CHAVE.cfg, cfg);
@@ -513,8 +540,8 @@ $('compartilhar').addEventListener('click', async () => {
     if (navigator.share) await navigator.share({ title: 'Contrações', text });
     else {
       await navigator.clipboard.writeText(text);
+      $('folha-historico').close();
       torrada('Resumo copiado');
-      $('folha-ajustes').close();
     }
   } catch (e) {
     if (e.name !== 'AbortError') torrada('Não consegui compartilhar.');

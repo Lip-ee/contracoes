@@ -20,3 +20,7 @@ Os limites exatos entre as fases (45 s, 5 min 30 s, 3 min) são uma aproximaçã
 ## Mexer no código
 
 Sem build e sem dependência. `npm test` confere as contas. Mudou algum arquivo do app? Suba a versão em `sw.js`, senão o celular continua com o antigo.
+
+## Fonte
+
+[Rubik](https://github.com/googlefonts/rubik), licença SIL OFL 1.1 (`fontes/LICENCA-RUBIK.txt`).

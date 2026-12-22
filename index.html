@@ -3,103 +3,136 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#0f3a42">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#250b1c">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <title>Contrações</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icones/192.png">
   <link rel="apple-touch-icon" href="icones/192.png">
+  <link rel="preload" href="fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="estilo.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <main id="painel">
-    <header class="topo">
-      <h1>Contrações</h1>
-      <button type="button" class="texto" data-abre="folha-sinais">Quando ir</button>
-      <button type="button" class="texto" data-abre="folha-ajustes">Ajustes</button>
-    </header>
+  <svg width="0" height="0" aria-hidden="true" class="sprite">
+    <symbol id="i-cruz" viewBox="0 0 24 24"><path d="M12 21.2c-4-3.700-7.200-7.400-7.200-11.200a7.200 7.200 0 0 1 14.400 0c0 3.800-3.200 7.500-7.200 11.200Z"/><path d="M12 7.200v5.800M9.100 10.100h5.800"/></symbol>
+    <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 8h8.5M18.5 8H20M4 16h1.5M11.5 16H20"/><circle cx="15.5" cy="8" r="2.6"/><circle cx="8.5" cy="16" r="2.6"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="M12 7.5V12l3 2"/><path d="M4.2 9.2A8.3 8.3 0 1 1 3.7 13"/><path d="M3.6 5v4.4H8"/></symbol>
+    <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 3.5c3.4 3.8 6 6.8 6 10.2a6 6 0 0 1-12 0c0-3.4 2.6-6.4 6-10.2Z"/><path d="M9.3 14.2a2.8 2.8 0 0 0 2.5 2.7"/></symbol>
+    <symbol id="i-empurrar" viewBox="0 0 24 24"><circle cx="12" cy="12.700" r="8.200"/><path d="M9.200 12.200h.01M14.800 12.200h.01"/><path d="M9.600 15.700c1.400 1.300 3.400 1.300 4.800 0M11.800 4.500c-.2 1.900.8 3 2.500 2.900"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+    <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol>
+    <symbol id="i-mandar" viewBox="0 0 24 24"><path d="M12 14.5V4M8 7.5 12 3.8l4 3.7M5 12.5v5a2.5 2.5 0 0 0 2.5 2.5h9a2.5 2.5 0 0 0 2.5-2.5v-5"/></symbol>
+    <symbol id="i-fone" viewBox="0 0 24 24"><path d="M6.6 3.8h2.2c.5 0 .9.3 1 .8l.8 3a1 1 0 0 1-.3 1L8.700 10.200a12 12 0 0 0 5.100 5.100l1.600-1.600a1 1 0 0 1 1-.3l3 .8c.5.1.8.5.8 1v2.200a2.300 2.300 0 0 1-2.500 2.300C10.500 19.100 4.900 13.500 4.300 6.300a2.300 2.300 0 0 1 2.300-2.500Z"/></symbol>
+    <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.800h5V7M6.500 7l.8 11.200a2 2 0 0 0 2 1.800h5.400a2 2 0 0 0 2-1.800L17.500 7M10.200 11v5M13.800 11v5"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
+  </svg>
 
-    <button type="button" id="instalar" class="instalar" hidden>Instalar no celular</button>
+  <main id="cena">
+    <h1 class="so-leitor">Contrações</h1>
 
-    <section id="aviso" class="aviso" role="alert" hidden>
-      <h2 id="aviso-titulo"></h2>
-      <p id="aviso-texto"></p>
-      <a id="aviso-192" href="tel:192" hidden>Ligar 192 (SAMU)</a>
-    </section>
+    <svg class="ceu" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <g class="perto"><circle cx="96" cy="109" r="1.1"/><circle cx="301" cy="112" r="0.9"/><circle cx="312" cy="170" r="1.2"/><circle cx="88" cy="176" r="0.9"/><circle cx="93" cy="236" r="1.1"/><circle cx="313" cy="246" r="0.8"/></g><circle cx="24" cy="40" r="0.9"/><circle cx="62" cy="86" r="0.7"/><circle cx="38" cy="128" r="0.6"/><circle cx="108" cy="24" r="0.6"/><circle cx="344" cy="62" r="0.9"/><circle cx="378" cy="104" r="0.6"/><circle cx="330" cy="20" r="0.6"/>
+    </svg>
 
-    <section class="fase" aria-labelledby="fase-nome">
-      <span class="rotulo">Fase estimada</span>
-      <div class="fase-linha">
-        <h2 id="fase-nome">Tudo calmo</h2>
-        <button type="button" class="texto" data-abre="folha-fases">Entenda</button>
+    <div id="painel">
+      <header class="topo">
+        <button type="button" class="pilula" data-abre="folha-sinais"><svg><use href="#i-cruz"/></svg>Quando ir</button>
+        <button type="button" id="instalar" class="pilula clara" hidden>Instalar</button>
+        <button type="button" class="redondo" data-abre="folha-ajustes" aria-label="Ajustes"><svg><use href="#i-ajustes"/></svg></button>
+      </header>
+
+      <button type="button" id="fases" class="fases" data-abre="folha-fases" aria-label="Entenda as fases">
+        <span data-fase="latente"><i class="lua" data-lua="0.22"></i>Latente</span>
+        <span data-fase="ativa"><i class="lua" data-lua="0.5"></i>Ativa</span>
+        <span data-fase="transicao"><i class="lua" data-lua="0.78"></i>Transição</span>
+        <span data-fase="expulsiva"><i class="lua" data-lua="1"></i>Expulsiva</span>
+      </button>
+
+      <div class="recado" aria-live="polite">
+        <div id="recado-calmo">
+          <h2 id="fase-titulo"></h2>
+          <p id="fase-texto"></p>
+        </div>
+        <div id="aviso" class="aviso" role="alert" hidden>
+          <h2 id="aviso-titulo"></h2>
+          <p id="aviso-texto"></p>
+          <a id="aviso-192" href="tel:192" hidden><svg><use href="#i-fone"/></svg>Ligar 192</a>
+        </div>
       </div>
-      <p id="fase-texto"></p>
-      <ol id="fase-trilha" class="trilha">
-        <li data-fase="latente">Latente</li>
-        <li data-fase="ativa">Ativa</li>
-        <li data-fase="transicao">Transição</li>
-        <li data-fase="expulsiva">Expulsiva</li>
-      </ol>
-    </section>
 
-    <section class="medias" aria-label="Médias">
-      <div><span class="rotulo">Intervalo médio</span><strong id="media-intervalo">–</strong></div>
-      <div><span class="rotulo">Duração média</span><strong id="media-duracao">–</strong></div>
-      <p id="media-base" class="rotulo"></p>
-    </section>
+      <dl id="medias" class="medias">
+        <div><dd id="media-intervalo"></dd><dt>Intervalo médio</dt></div>
+        <div><dd id="media-duracao"></dd><dt>Duração média</dt></div>
+      </dl>
+    </div>
 
-    <section class="fita" aria-hidden="true">
-      <svg id="fita"></svg>
-      <div class="fita-pe"><span>1 h atrás</span><span>agora</span></div>
-    </section>
+    <div class="palco">
+      <svg class="onda-fundo" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C120 14 250 14 370 42s250 30 370 4 240-38 360-8 230 34 340 6v76H0Z"/></svg>
+      <button type="button" id="botao">
+        <svg class="disco" viewBox="0 0 300 300" aria-hidden="true">
+          <circle class="d-luz" cx="150" cy="150" r="150"/>
+          <path class="d-sombra" d="M236 27a150 150 0 1 1-209 209A150 150 0 0 0 236 27Z"/>
+          <g class="d-cratera"><circle cx="82" cy="70" r="19"/><circle cx="118" cy="44" r="8"/><circle cx="226" cy="84" r="12"/><circle cx="58" cy="206" r="11"/><circle cx="247" cy="200" r="17"/><circle cx="216" cy="236" r="7"/></g>
+          <circle class="trilho" cx="150" cy="150" r="164"/><circle id="volta" class="volta" cx="150" cy="150" r="164" pathLength="60"/>
+        </svg>
+        <span id="botao-grande">Começou</span>
+        <span id="botao-baixo"></span>
+      </button>
+      <div id="mare" aria-hidden="true"><svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 34C140 4 260 4 400 30s240 28 380 2 240-34 380-6 190 26 280 6v40H0Z"/></svg></div>
+      <svg id="mar" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
 
-    <section class="marcas" aria-label="Aconteceu?">
-      <button type="button" id="sinal-bolsa" aria-pressed="false">Bolsa rompeu</button>
-      <button type="button" id="sinal-empurrar" aria-pressed="false">Vontade de empurrar</button>
-    </section>
+    <div class="fundo">
+      <div class="escala" aria-hidden="true"><span>1 h atrás</span><span>agora</span></div>
+      <nav class="barra" aria-label="Registrar e consultar">
+        <button type="button" id="sinal-bolsa" aria-pressed="false"><svg><use href="#i-gota"/></svg><span>Bolsa rompeu</span></button>
+        <button type="button" id="abrir-historico" data-abre="folha-historico"><svg><use href="#i-lista"/></svg><span>Histórico</span></button>
+        <button type="button" id="sinal-empurrar" aria-pressed="false"><svg><use href="#i-empurrar"/></svg><span>Vontade de empurrar</span></button>
+      </nav>
+    </div>
 
-    <section class="historico">
-      <div class="fase-linha">
-        <h2>Histórico</h2>
-        <button type="button" id="esqueci" class="texto">Anotar uma esquecida</button>
-      </div>
-      <div id="lista"></div>
-      <button type="button" id="estado-copia" class="texto copia" data-abre="folha-ajustes"></button>
-    </section>
+    <button type="button" id="cancelar" class="pilula" hidden><svg><use href="#i-x"/></svg>Foi engano</button>
+    <p id="dica" class="dica" hidden></p>
   </main>
-
-  <button type="button" id="botao">
-    <span id="botao-cima"></span>
-    <span id="botao-grande">Começou</span>
-    <span id="botao-baixo">Toque quando a contração vier</span>
-  </button>
-  <button type="button" id="cancelar" hidden>Foi engano, cancelar</button>
 
   <div id="torrada" role="status" hidden><span></span><button type="button" hidden></button></div>
 
+  <dialog id="folha-historico" aria-labelledby="t-historico">
+    <header><h2 id="t-historico" tabindex="-1" autofocus>Histórico</h2><button type="button" class="redondo" data-fecha aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <div class="acoes">
+      <button type="button" id="esqueci"><svg><use href="#i-mais"/></svg>Adicionar</button>
+      <button type="button" id="compartilhar"><svg><use href="#i-mandar"/></svg>Mandar resumo</button>
+    </div>
+    <div id="cabeca-lista" class="cabeca" aria-hidden="true"><span>Início</span><span>Durou</span><span>Intervalo</span></div>
+    <div id="lista"></div>
+    <button type="button" id="estado-copia" class="copia" data-abre="folha-ajustes"></button>
+  </dialog>
+
   <dialog id="folha-fases" aria-labelledby="t-fases">
-    <h2 id="t-fases" tabindex="-1" autofocus>As fases</h2>
-    <dl>
-      <dt>Latente</dt>
-      <dd>Contrações curtas ou espaçadas. O colo começa a abrir. Pode levar muitas horas, até mais de um dia.</dd>
-      <dt>Ativa</dt>
-      <dd>A cada 5 min ou menos, durando 45s ou mais. Com 1 h nesse ritmo, é hora de ir (dá pra mudar em Ajustes).</dd>
-      <dt>Transição</dt>
-      <dd>A cada 3 min ou menos, durando 1 min ou mais. É a parte mais intensa e a mais curta.</dd>
-      <dt>Expulsiva</dt>
-      <dd>Dilatação completa e vontade de empurrar. O cronômetro não enxerga isso, então o app só marca quando você toca em “Vontade de empurrar”.</dd>
-    </dl>
+    <header><h2 id="t-fases" tabindex="-1" autofocus>As fases do parto</h2><button type="button" class="redondo" data-fecha aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <ul class="explica">
+      <li><i class="lua" data-lua="0.22"></i><div><h3>Latente</h3><p>Contrações curtas ou espaçadas. O colo começa a abrir. Pode levar muitas horas, até mais de um dia.</p></div></li>
+      <li><i class="lua" data-lua="0.5"></i><div><h3>Ativa</h3><p>A cada 5 min ou menos, durando 45s ou mais. Com 1 h nesse ritmo, é hora de ir.</p></div></li>
+      <li><i class="lua" data-lua="0.78"></i><div><h3>Transição</h3><p>A cada 3 min ou menos, durando 1 min ou mais. É a parte mais intensa e a mais curta.</p></div></li>
+      <li><i class="lua" data-lua="1"></i><div><h3>Expulsiva</h3><p>Dilatação completa e vontade de empurrar. O cronômetro não enxerga isso: só aparece quando você toca em “Vontade de empurrar”.</p></div></li>
+    </ul>
     <p class="nota">É uma estimativa pelo ritmo das últimas 6 contrações. Quem confirma a fase é a equipe, no exame.</p>
-    <form method="dialog"><button class="principal">Fechar</button></form>
   </dialog>
 
   <dialog id="folha-sinais" aria-labelledby="t-sinais">
-    <h2 id="t-sinais" tabindex="-1" autofocus>Vá agora, sem esperar o ritmo, se tiver</h2>
-    <ul>
-      <li>Bolsa rompida, mais ainda se o líquido for verde, marrom ou com sangue</li>
+    <header><h2 id="t-sinais" tabindex="-1" autofocus>Quando ir</h2><button type="button" class="redondo" data-fecha aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <div class="regra">
+      <div><strong id="regra-n">5</strong><span>min entre<br>uma e outra</span></div>
+      <div><strong>1</strong><span>min cada<br>contração</span></div>
+      <div><strong>1</strong><span>hora nesse<br>ritmo</span></div>
+    </div>
+    <h3>Vá direto, sem esperar o ritmo, se tiver</h3>
+    <ul class="sinais">
+      <li>Bolsa rompida <small>Mais ainda se o líquido for verde, marrom ou com sangue</small></li>
       <li>Sangramento vivo, como menstruação</li>
       <li>Bebê mexendo menos que o normal</li>
       <li>Vontade de empurrar</li>
@@ -107,63 +140,56 @@
       <li>Dor de cabeça forte, visão embaçada ou inchaço de repente no rosto</li>
       <li>Febre, falta de ar, tontura ou desmaio</li>
     </ul>
-    <p id="regra-texto"></p>
     <p class="nota">Na dúvida, ligue pra equipe ou vá. O que a equipe do pré-natal orientou vale mais que o app.</p>
-    <a class="principal" href="tel:192">Ligar 192 (SAMU)</a>
-    <form method="dialog"><button class="secundario">Fechar</button></form>
-  </dialog>
-
-  <dialog id="folha-editar" aria-labelledby="t-editar">
-    <h2 id="t-editar" tabindex="-1" autofocus>Contração</h2>
-    <p id="editar-nota" class="nota" hidden></p>
-    <form id="form-editar" novalidate>
-      <label>Começou em <input type="datetime-local" id="editar-inicio" step="1" required></label>
-      <div class="passo">
-        <span id="rot-duracao">Durou</span>
-        <button type="button" id="menos" aria-label="Menos 5 segundos">−</button>
-        <output id="editar-duracao" aria-labelledby="rot-duracao"></output>
-        <button type="button" id="mais" aria-label="Mais 5 segundos">+</button>
-      </div>
-      <p id="editar-erro" class="erro" role="alert" hidden></p>
-      <button class="principal">Salvar</button>
-      <button type="button" id="apagar" class="secundario">Apagar esta contração</button>
-      <button type="button" class="secundario" data-fecha>Voltar</button>
-    </form>
+    <a class="principal" href="tel:192"><svg><use href="#i-fone"/></svg>Ligar 192 (SAMU)</a>
   </dialog>
 
   <dialog id="folha-ajustes" aria-labelledby="t-ajustes">
-    <h2 id="t-ajustes" tabindex="-1" autofocus>Ajustes</h2>
+    <header><h2 id="t-ajustes" tabindex="-1" autofocus>Ajustes</h2><button type="button" class="redondo" data-fecha aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
 
-    <label>Avisar pra ir quando tiver 1 h de contrações a cada
-      <select id="regra">
-        <option value="7">7 min</option>
-        <option value="5">5 min (o mais comum)</option>
-        <option value="4">4 min</option>
-        <option value="3">3 min</option>
-      </select>
-    </label>
-    <p class="nota">Use o que a equipe combinou com você. Quem já teve filho ou mora longe costuma ir antes.</p>
-
-    <button type="button" id="compartilhar" class="secundario">Mandar o resumo pra alguém</button>
+    <fieldset id="regra">
+      <legend>Avisar pra ir com 1 h de contrações a cada</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="regra" value="3"><span>3 min</span></label>
+        <label><input type="radio" name="regra" value="4"><span>4 min</span></label>
+        <label><input type="radio" name="regra" value="5"><span>5 min</span></label>
+        <label><input type="radio" name="regra" value="7"><span>7 min</span></label>
+      </div>
+      <p class="nota">O mais comum é 5. Use o que a equipe combinou com você: quem já teve filho ou mora longe costuma ir antes.</p>
+    </fieldset>
 
     <h3>Cópia no GitHub</h3>
     <p id="github-estado" class="nota"></p>
     <form id="form-github">
-      <label>Repo privado <input id="repo" autocapitalize="none" autocomplete="off" spellcheck="false" value="Lip-ee/contracoes-dados" required pattern="[\w.\-]+/[\w.\-]+"></label>
-      <label>Token <input id="token" type="password" autocomplete="off" required></label>
-      <p class="nota"><a id="criar-token" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=contracoes&amp;description=App+de+contracoes&amp;expires_in=90&amp;contents=write">Criar o token no GitHub</a>: em “Repository access”, escolha “Only select repositories” e marque só o repo de dados.</p>
+      <label class="campo">Repo privado <input id="repo" autocapitalize="none" autocomplete="off" spellcheck="false" value="Lip-ee/contracoes-dados" required pattern="[\w.\-]+/[\w.\-]+"></label>
+      <label class="campo">Token <input id="token" type="password" autocomplete="off" required></label>
+      <p class="nota"><a id="criar-token" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=contracoes&amp;description=App+de+contracoes&amp;expires_in=90&amp;contents=write">Criar o token no GitHub</a>. Em “Repository access”, escolha “Only select repositories” e marque só o repo de dados.</p>
       <p id="github-erro" class="erro" role="alert" hidden></p>
       <button class="principal" id="ligar-github">Ligar a cópia</button>
     </form>
-    <div id="github-ligado" hidden>
-      <button type="button" id="sincronizar" class="secundario">Sincronizar agora</button>
-      <button type="button" id="desligar-github" class="secundario">Desligar neste celular</button>
+    <div id="github-ligado" class="acoes" hidden>
+      <button type="button" id="sincronizar">Sincronizar agora</button>
+      <button type="button" id="desligar-github">Desligar aqui</button>
     </div>
 
     <h3>Começar do zero</h3>
-    <button type="button" id="apagar-tudo" class="secundario perigo">Apagar todas as contrações</button>
+    <button type="button" id="apagar-tudo" class="discreto"><svg><use href="#i-lixo"/></svg>Apagar todas as contrações</button>
+  </dialog>
 
-    <form method="dialog"><button class="principal">Fechar</button></form>
+  <dialog id="folha-editar" aria-labelledby="t-editar">
+    <header><h2 id="t-editar" tabindex="-1" autofocus>Contração</h2><button type="button" class="redondo" data-fecha aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <p id="editar-nota" class="nota" hidden></p>
+    <form id="form-editar" novalidate>
+      <div class="passo" role="group" aria-label="Duração">
+        <button type="button" id="menos" aria-label="Menos 5 segundos"><svg><use href="#i-menos"/></svg></button>
+        <div><output id="editar-duracao"></output><span>de duração</span></div>
+        <button type="button" id="mais" aria-label="Mais 5 segundos"><svg><use href="#i-mais"/></svg></button>
+      </div>
+      <label class="campo">Começou em <input type="datetime-local" id="editar-inicio" step="1" required></label>
+      <p id="editar-erro" class="erro" role="alert" hidden></p>
+      <button class="principal">Salvar</button>
+      <button type="button" id="apagar" class="discreto"><svg><use href="#i-lixo"/></svg>Apagar esta contração</button>
+    </form>
   </dialog>
 </body>
 </html>
