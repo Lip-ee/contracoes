@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0f3a42">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Contrações</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/192.png">
+  <link rel="apple-touch-icon" href="icones/192.png">
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="painel">
+    <header class="topo">
+      <h1>Contrações</h1>
+      <button type="button" class="texto" data-abre="folha-sinais">Quando ir</button>
+      <button type="button" class="texto" data-abre="folha-ajustes">Ajustes</button>
+    </header>
+
+    <button type="button" id="instalar" class="instalar" hidden>Instalar no celular</button>
+
+    <section id="aviso" class="aviso" role="alert" hidden>
+      <h2 id="aviso-titulo"></h2>
+      <p id="aviso-texto"></p>
+      <a id="aviso-192" href="tel:192" hidden>Ligar 192 (SAMU)</a>
+    </section>
+
+    <section class="fase" aria-labelledby="fase-nome">
+      <span class="rotulo">Fase estimada</span>
+      <div class="fase-linha">
+        <h2 id="fase-nome">Tudo calmo</h2>
+        <button type="button" class="texto" data-abre="folha-fases">Entenda</button>
+      </div>
+      <p id="fase-texto"></p>
+      <ol id="fase-trilha" class="trilha">
+        <li data-fase="latente">Latente</li>
+        <li data-fase="ativa">Ativa</li>
+        <li data-fase="transicao">Transição</li>
+        <li data-fase="expulsiva">Expulsiva</li>
+      </ol>
+    </section>
+
+    <section class="medias" aria-label="Médias">
+      <div><span class="rotulo">Intervalo médio</span><strong id="media-intervalo">–</strong></div>
+      <div><span class="rotulo">Duração média</span><strong id="media-duracao">–</strong></div>
+      <p id="media-base" class="rotulo"></p>
+    </section>
+
+    <section class="fita" aria-hidden="true">
+      <svg id="fita"></svg>
+      <div class="fita-pe"><span>1 h atrás</span><span>agora</span></div>
+    </section>
+
+    <section class="marcas" aria-label="Aconteceu?">
+      <button type="button" id="sinal-bolsa" aria-pressed="false">Bolsa rompeu</button>
+      <button type="button" id="sinal-empurrar" aria-pressed="false">Vontade de empurrar</button>
+    </section>
+
+    <section class="historico">
+      <div class="fase-linha">
+        <h2>Histórico</h2>
+        <button type="button" id="esqueci" class="texto">Anotar uma esquecida</button>
+      </div>
+      <div id="lista"></div>
+      <button type="button" id="estado-copia" class="texto copia" data-abre="folha-ajustes"></button>
+    </section>
+  </main>
+
+  <button type="button" id="botao">
+    <span id="botao-cima"></span>
+    <span id="botao-grande">Começou</span>
+    <span id="botao-baixo">Toque quando a contração vier</span>
+  </button>
+  <button type="button" id="cancelar" hidden>Foi engano, cancelar</button>
+
+  <div id="torrada" role="status" hidden><span></span><button type="button" hidden></button></div>
+
+  <dialog id="folha-fases" aria-labelledby="t-fases">
+    <h2 id="t-fases" tabindex="-1" autofocus>As fases</h2>
+    <dl>
+      <dt>Latente</dt>
+      <dd>Contrações curtas ou espaçadas. O colo começa a abrir. Pode levar muitas horas, até mais de um dia.</dd>
+      <dt>Ativa</dt>
+      <dd>A cada 5 min ou menos, durando 45s ou mais. Com 1 h nesse ritmo, é hora de ir (dá pra mudar em Ajustes).</dd>
+      <dt>Transição</dt>
+      <dd>A cada 3 min ou menos, durando 1 min ou mais. É a parte mais intensa e a mais curta.</dd>
+      <dt>Expulsiva</dt>
+      <dd>Dilatação completa e vontade de empurrar. O cronômetro não enxerga isso, então o app só marca quando você toca em “Vontade de empurrar”.</dd>
+    </dl>
+    <p class="nota">É uma estimativa pelo ritmo das últimas 6 contrações. Quem confirma a fase é a equipe, no exame.</p>
+    <form method="dialog"><button class="principal">Fechar</button></form>
+  </dialog>
+
+  <dialog id="folha-sinais" aria-labelledby="t-sinais">
+    <h2 id="t-sinais" tabindex="-1" autofocus>Vá agora, sem esperar o ritmo, se tiver</h2>
+    <ul>
+      <li>Bolsa rompida, mais ainda se o líquido for verde, marrom ou com sangue</li>
+      <li>Sangramento vivo, como menstruação</li>
+      <li>Bebê mexendo menos que o normal</li>
+      <li>Vontade de empurrar</li>
+      <li>Dor forte que não passa entre as contrações</li>
+      <li>Dor de cabeça forte, visão embaçada ou inchaço de repente no rosto</li>
+      <li>Febre, falta de ar, tontura ou desmaio</li>
+    </ul>
+    <p id="regra-texto"></p>
+    <p class="nota">Na dúvida, ligue pra equipe ou vá. O que a equipe do pré-natal orientou vale mais que o app.</p>
+    <a class="principal" href="tel:192">Ligar 192 (SAMU)</a>
+    <form method="dialog"><button class="secundario">Fechar</button></form>
+  </dialog>
+
+  <dialog id="folha-editar" aria-labelledby="t-editar">
+    <h2 id="t-editar" tabindex="-1" autofocus>Contração</h2>
+    <p id="editar-nota" class="nota" hidden></p>
+    <form id="form-editar" novalidate>
+      <label>Começou em <input type="datetime-local" id="editar-inicio" step="1" required></label>
+      <div class="passo">
+        <span id="rot-duracao">Durou</span>
+        <button type="button" id="menos" aria-label="Menos 5 segundos">−</button>
+        <output id="editar-duracao" aria-labelledby="rot-duracao"></output>
+        <button type="button" id="mais" aria-label="Mais 5 segundos">+</button>
+      </div>
+      <p id="editar-erro" class="erro" role="alert" hidden></p>
+      <button class="principal">Salvar</button>
+      <button type="button" id="apagar" class="secundario">Apagar esta contração</button>
+      <button type="button" class="secundario" data-fecha>Voltar</button>
+    </form>
+  </dialog>
+
+  <dialog id="folha-ajustes" aria-labelledby="t-ajustes">
+    <h2 id="t-ajustes" tabindex="-1" autofocus>Ajustes</h2>
+
+    <label>Avisar pra ir quando tiver 1 h de contrações a cada
+      <select id="regra">
+        <option value="7">7 min</option>
+        <option value="5">5 min (o mais comum)</option>
+        <option value="4">4 min</option>
+        <option value="3">3 min</option>
+      </select>
+    </label>
+    <p class="nota">Use o que a equipe combinou com você. Quem já teve filho ou mora longe costuma ir antes.</p>
+
+    <button type="button" id="compartilhar" class="secundario">Mandar o resumo pra alguém</button>
+
+    <h3>Cópia no GitHub</h3>
+    <p id="github-estado" class="nota"></p>
+    <form id="form-github">
+      <label>Repo privado <input id="repo" autocapitalize="none" autocomplete="off" spellcheck="false" value="Lip-ee/contracoes-dados" required pattern="[\w.\-]+/[\w.\-]+"></label>
+      <label>Token <input id="token" type="password" autocomplete="off" required></label>
+      <p class="nota"><a id="criar-token" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=contracoes&amp;description=App+de+contracoes&amp;expires_in=90&amp;contents=write">Criar o token no GitHub</a>: em “Repository access”, escolha “Only select repositories” e marque só o repo de dados.</p>
+      <p id="github-erro" class="erro" role="alert" hidden></p>
+      <button class="principal" id="ligar-github">Ligar a cópia</button>
+    </form>
+    <div id="github-ligado" hidden>
+      <button type="button" id="sincronizar" class="secundario">Sincronizar agora</button>
+      <button type="button" id="desligar-github" class="secundario">Desligar neste celular</button>
+    </div>
+
+    <h3>Começar do zero</h3>
+    <button type="button" id="apagar-tudo" class="secundario perigo">Apagar todas as contrações</button>
+
+    <form method="dialog"><button class="principal">Fechar</button></form>
+  </dialog>
+</body>
+</html>
